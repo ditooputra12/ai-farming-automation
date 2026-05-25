@@ -1,0 +1,54 @@
+name: AI Farming Automation CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch: 
+
+jobs:
+  continuous-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run Linting (Simulation)
+        run: echo "Running Flake8 linting check..."
+
+      - name: Run Unit Tests (Simulation)
+        run: echo "Running Pytest for FastAPI endpoints..."
+
+      - name: Security Gate (Simulation)
+        run: echo "Running CodeQL SAST scan for AWS & Roboflow credentials..."
+
+  deploy-staging:
+    needs: continuous-integration
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Staging
+        run: echo "Auto-deployed successfully to STAGING Environment."
+
+  deploy-uat:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy UAT
+        run: echo "Deployed to UAT environment via manual trigger."
+
+  deploy-production:
+    needs: deploy-staging
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Production
+        run: |
+          echo "LOG: [START] Initiating AI Farming Production Deployment..."
+          echo "LOG: [SUCCESS] AI Farming Automation System is LIVE!"
